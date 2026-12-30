@@ -1,5 +1,34 @@
 from django.db import models
 import datetime
+from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+
+
+#create a customer profile
+class Profile(models.Model):
+    user = models.OneToOneField(User,on_delete=models.CASCADE)
+    phone = models.CharField(max_length=50,blank=True,null=True)
+    address1 = models.CharField(max_length=100,blank=True,null=True)
+    address2 = models.CharField(max_length=100,blank=True,null=True)
+    city = models.CharField(max_length=50,blank=True,null=True)
+    state = models.CharField(max_length=50,blank=True,null=True)
+    country = models.CharField(max_length=50,blank=True,null=True)
+    zipcode = models.CharField(max_length=20,blank=True,null=True)
+    date_modified = models.DateTimeField(User,auto_now=True)
+    old_cart = models.CharField(max_length=100,blank=True,null=True)
+    
+    def _str_(self):
+        return self.user.username
+
+#Create a user Profile by default when a user signs up
+def create_profile(sender,instance,created,**kwargs):
+    if created:
+        user_profile = Profile(user=instance)
+        user_profile.save()
+
+#Automate the profile thing
+post_save.connect(create_profile,sender=User)
+
 
 class Category(models.Model):
     name = models.CharField(max_length=50)
@@ -29,6 +58,7 @@ class Product(models.Model):
     # Add Sale Stuff
     is_sale = models.BooleanField(default=False)
     sale_price = models.DecimalField(default=0,decimal_places=2,max_digits=6)
+    
     def _str_(self):
         return self.name
 

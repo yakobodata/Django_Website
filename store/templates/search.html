@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Header-->
+        <header class="bg-dark py-5">
+            <div class="container px-4 px-lg-5 my-5">
+                <div class="text-center text-white">
+                    <h1 class="display-4 fw-bolder">VATIVA SHOP</h1>
+                    <p class="lead fw-normal text-white-50 mb-0">Find What you are looking for</p>
+                </div>
+            </div>
+        </header> 
+
+        <div class="container">
+            <div class="row">
+                
+                    <div class="col-10">
+                        <br/><br/>
+                        
+                    </div>
+                    <div class="card">
+                    <div class="card-header">
+                        Search Products
+                    </div>
+                    <div class="card-body">
+                        <form method="GET" action="{% url 'search' %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <input type="text" class="form-control" name="searched" placeholder="Search product name">
+                            </div>
+                            <button type="submit" class="btn btn-secondary">Search Products</button>
+                        </form>
+                    
+                    </div>
+                    </div>
+                    <br/><br/>
+                    {% if searched %}
+                    <p class="text-muted">Results for: <strong>{{ searched }}</strong></p>
+                    <div class="row row-cols-1 row-cols-md-3 g-4">
+                        {% for product in results %}
+                            <div class="col">
+                                <div class="card h-100">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ product.name }}</h5>
+                                        <p class="card-text">{{ product.price }}</p>
+                                        <a href="{% url 'product' product.id %}" class="btn btn-primary btn-sm">View Product</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="col-12">
+                                <div class="alert alert-warning">No products matched "{{ searched }}".</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <br/><br/>
+                    {% endif %}
+                
+            </div>
+        </div>
+{% endblock %}
